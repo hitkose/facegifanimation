@@ -76,6 +76,12 @@
   .faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .face-group { font-size: 12px; font-weight: bold; color: var(--ink); margin: 12px 0 6px; }
   .face-group:first-child { margin-top: 0; }
+  .more-btn {
+    display: block; width: 100%; min-height: 44px; margin-top: 12px; border: 2px dashed var(--line); border-radius: 12px;
+    background: #fff; color: var(--accent); font: inherit; font-size: 14px; font-weight: bold; cursor: pointer;
+  }
+  .more-btn:hover, .more-btn:focus-visible { border-color: var(--accent); outline: none; }
+  .collapsed .is-extra:not(.on) { display: none !important; }
   .face-btn {
     border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 6px 2px 4px;
     font: inherit; font-size: 11px; color: var(--ink); cursor: pointer; white-space: nowrap;
@@ -133,6 +139,7 @@
     <h2><span class="num">1</span>顔をえらぶ</h2>
     <div class="sub-label" style="margin-top:0">キャラクターからえらぶ</div>
     <div id="faces"></div>
+    <button class="more-btn" data-more="faces" type="button"></button>
     <div class="sub-label">自分の写真をつかう</div>
     <label class="upload">
       📷 タップして写真を選択 / 撮影
@@ -148,9 +155,10 @@
   <section class="card">
     <h2><span class="num">2</span>うごきをえらぶ</h2>
     <div id="motions" class="chips"></div>
+    <button class="more-btn" data-more="motions" type="button"></button>
   </section>
 
-  <section class="card">
+  <section class="card" id="bg-card">
     <h2><span class="num">3</span>ひとことと背景</h2>
     <label class="field" for="caption">ひとこと（空欄なら文字なし）</label>
     <input id="caption" type="text" maxlength="20">
@@ -158,8 +166,9 @@
     <div id="swatches" class="swatches" style="margin-top:0"></div>
     <div class="sub-label">イラスト</div>
     <div id="scenes" class="scenes"></div>
-    <div class="sub-label">冬のシーン</div>
+    <div class="sub-label" id="winter-label">冬のシーン</div>
     <div id="scenes-winter" class="scenes"></div>
+    <button class="more-btn" data-more="scenes" type="button"></button>
   </section>
 
   <section class="card">
@@ -2503,6 +2512,231 @@ const SCENES = [
     }
   },
   {
+    id: 'living', name: 'リビング',
+    draw(ctx) {
+      bands(ctx, 0, 210, ['#f3e9dc', '#efe3d3', '#ebddca']);
+      // 窓とカーテン
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(22, 40, 96, 92);
+      bands(ctx, 46, 126, ['#a9dbfb', '#bde3fd', '#d0ebfe']);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(22, 40, 96, 6); ctx.fillRect(22, 126, 96, 6); ctx.fillRect(22, 40, 6, 92); ctx.fillRect(112, 40, 6, 92); ctx.fillRect(67, 40, 6, 92);
+      cloud(ctx, 40, 76, 0.45);
+      ctx.fillStyle = '#9cc5a1'; ctx.fillRect(10, 32, 22, 112); ctx.fillRect(108, 32, 22, 112);
+      ctx.fillStyle = '#86b38c'; for (const x of [16, 24, 114, 122]) ctx.fillRect(x, 32, 3, 112);
+      ctx.fillStyle = '#c8a87a'; ctx.fillRect(4, 28, 132, 5);
+      // 壁の絵
+      ctx.fillStyle = '#b08d62'; ctx.fillRect(214, 46, 70, 50); ctx.fillStyle = '#fdf7ec'; ctx.fillRect(220, 52, 58, 38);
+      poly(ctx, '#7fbf7a', [222, 88, 240, 66, 256, 88]); poly(ctx, '#5aa95a', [242, 88, 262, 60, 276, 88]); circle(ctx, 266, 62, 5, '#ffb02e');
+      // ソファ
+      ctx.fillStyle = '#d9735a'; ctx.beginPath(); ctx.roundRect(4, 152, 128, 62, 14); ctx.fill();
+      ctx.fillStyle = '#e8866d'; ctx.beginPath(); ctx.roundRect(14, 186, 108, 26, 8); ctx.fill();
+      ctx.fillStyle = '#ffd59a'; ctx.beginPath(); ctx.roundRect(18, 164, 30, 24, 6); ctx.fill();
+      // テレビ台とテレビ
+      ctx.fillStyle = '#a87b51'; ctx.fillRect(194, 180, 120, 32);
+      ctx.fillStyle = '#8f6440'; ctx.fillRect(200, 188, 50, 18); ctx.fillRect(258, 188, 50, 18);
+      ctx.fillStyle = '#26282f'; ctx.beginPath(); ctx.roundRect(206, 118, 98, 60, 4); ctx.fill();
+      ctx.fillStyle = '#3a4a6a'; ctx.fillRect(211, 123, 88, 50);
+      ctx.fillStyle = '#26282f'; ctx.fillRect(250, 176, 10, 6);
+      // 床とラグ
+      bands(ctx, 210, 320, ['#c89f73', '#c1976b', '#ba8f63', '#b38860']);
+      ctx.strokeStyle = '#a97f56'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (const y of [236, 266, 302]) { ctx.moveTo(0, y); ctx.lineTo(SIZE, y); }
+      ctx.stroke();
+      oval(ctx, 160, 286, 130, 26, '#9db4c0'); oval(ctx, 160, 286, 112, 19, '#b3c7d1');
+      // 観葉植物
+      ctx.fillStyle = '#e0e0e0'; ctx.fillRect(292, 226, 24, 26);
+      for (const a of [-0.6, 0, 0.6]) oval(ctx, 304 + a * 14, 208, 8, 20, '#5aa95a', a);
+    }
+  },
+  {
+    id: 'washitsu', name: '和室',
+    draw(ctx) {
+      // 障子
+      ctx.fillStyle = '#fbf6ea'; ctx.fillRect(0, 0, 210, 210);
+      ctx.fillStyle = '#b88a5a';
+      for (let x = 0; x <= 210; x += 35) ctx.fillRect(x - 2, 0, 4, 210);
+      for (let y = 0; y <= 210; y += 30) ctx.fillRect(0, y - 2, 210, 4);
+      ctx.fillStyle = '#8f6a44'; ctx.fillRect(0, 0, 210, 8); ctx.fillRect(0, 202, 210, 8);
+      // 床の間
+      ctx.fillStyle = '#8f6a44'; ctx.fillRect(206, 0, 10, 210);
+      ctx.fillStyle = '#e8dcc2'; ctx.fillRect(216, 0, 104, 190);
+      ctx.fillStyle = '#6e4a2c'; ctx.fillRect(216, 186, 104, 8);
+      ctx.fillStyle = '#c7a978'; ctx.fillRect(216, 194, 104, 16);
+      // 掛け軸
+      ctx.fillStyle = '#5a6e5a'; ctx.fillRect(248, 22, 44, 122);
+      ctx.fillStyle = '#f7f2e6'; ctx.fillRect(254, 32, 32, 100);
+      ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(270, 70, 11, 0.4, TAU - 0.2); ctx.stroke();
+      ctx.fillStyle = '#3a2a1c'; ctx.fillRect(244, 18, 52, 5); ctx.fillRect(246, 144, 48, 6);
+      // 花びん
+      ctx.fillStyle = '#4a6fa5'; ctx.beginPath(); ctx.roundRect(258, 164, 22, 24, 6); ctx.fill();
+      ctx.strokeStyle = '#4f8a52'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(269, 164); ctx.quadraticCurveTo(262, 146, 256, 140); ctx.moveTo(269, 164); ctx.quadraticCurveTo(276, 148, 286, 144); ctx.stroke();
+      circle(ctx, 256, 140, 5, '#e8384f'); circle(ctx, 286, 144, 5, '#ffffff');
+      // たたみ
+      bands(ctx, 210, 320, ['#d6dca0', '#ced597', '#c6ce8e', '#bec685']);
+      ctx.strokeStyle = '#3e5a3a'; ctx.lineWidth = 5; ctx.beginPath();
+      ctx.moveTo(0, 212); ctx.lineTo(SIZE, 212);
+      ctx.moveTo(110, 212); ctx.lineTo(70, 320); ctx.moveTo(0, 262); ctx.lineTo(90, 262);
+      ctx.stroke();
+      // 座布団
+      ctx.fillStyle = '#7a3e8f'; ctx.beginPath(); ctx.roundRect(236, 252, 70, 40, 10); ctx.fill();
+      ctx.fillStyle = '#8f52a6'; ctx.beginPath(); ctx.roundRect(242, 256, 58, 30, 8); ctx.fill();
+    }
+  },
+  {
+    id: 'ring', name: 'リング',
+    draw(ctx) {
+      bands(ctx, 0, 292, ['#121420', '#171a28', '#1c2030', '#212638', '#262b3f']);
+      for (const [x, dx] of [[70, 30], [250, -30]]) poly(ctx, '#2a3046', [x - 6, 0, x + 6, 0, x + dx + 40, 240, x + dx - 40, 240]);
+      // 観客
+      for (let x = 0; x < SIZE + 20; x += 18) circle(ctx, x, 186 + (x % 36 ? 0 : 4), 11, '#0b0c12');
+      // マット
+      poly(ctx, '#e9ecef', [40, 200, 280, 200, 330, 292, -10, 292]);
+      ctx.fillStyle = '#dde1e6'; ctx.fillRect(0, 286, SIZE, 6);
+      // エプロン
+      bands(ctx, 292, 320, ['#1f3a8a', '#1a3278']);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, 292, SIZE, 3);
+      // コーナーポストとロープ
+      for (const x of [40, 280]) {
+        ctx.fillStyle = '#9aa1ab'; ctx.fillRect(x - 5, 116, 10, 86);
+        for (const y of [132, 152, 172]) { ctx.fillStyle = '#d6262d'; ctx.fillRect(x - 8, y - 6, 16, 12); }
+      }
+      const cols = ['#d6262d', '#ffffff', '#2f5fd0'];
+      [132, 152, 172].forEach((y, i) => {
+        ctx.strokeStyle = cols[i]; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(280, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(-30, y + 90); ctx.moveTo(280, y); ctx.lineTo(350, y + 90); ctx.stroke();
+      });
+    }
+  },
+  {
+    id: 'restaurant', name: 'レストラン',
+    draw(ctx) {
+      bands(ctx, 0, 210, ['#6e2a35', '#6a2832', '#652630', '#60242d']);
+      // 腰壁
+      ctx.fillStyle = '#efe2c8'; ctx.fillRect(0, 150, SIZE, 60);
+      ctx.fillStyle = '#c9b48e'; ctx.fillRect(0, 148, SIZE, 5); ctx.fillRect(0, 206, SIZE, 4);
+      ctx.strokeStyle = '#ddcca8'; ctx.lineWidth = 2;
+      for (let x = 10; x < SIZE; x += 52) { ctx.strokeRect(x, 160, 40, 38); }
+      // アーチ窓（夜景）
+      for (const x of [48, 272]) {
+        ctx.fillStyle = '#d9c08a'; ctx.beginPath(); ctx.moveTo(x - 30, 140); ctx.lineTo(x - 30, 70); ctx.arc(x, 70, 30, Math.PI, 0); ctx.lineTo(x + 30, 140); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1d2a4d'; ctx.beginPath(); ctx.moveTo(x - 24, 136); ctx.lineTo(x - 24, 72); ctx.arc(x, 72, 24, Math.PI, 0); ctx.lineTo(x + 24, 136); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffd56b'; for (const [dx, dy] of [[-14, 120], [-4, 104], [8, 116], [14, 96], [-10, 90]]) ctx.fillRect(x + dx, dy, 4, 4);
+        ctx.fillStyle = '#d9c08a'; ctx.fillRect(x - 2, 50, 4, 88); ctx.fillRect(x - 24, 104, 48, 3);
+      }
+      // シャンデリア
+      ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(160, 0); ctx.lineTo(160, 16); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(160, 26, 34, 8, 0, 0, Math.PI); ctx.stroke();
+      for (const x of [128, 144, 160, 176, 192]) { ctx.fillStyle = '#fff4c2'; ctx.fillRect(x - 2, 16, 4, 10); circle(ctx, x, 14, 3, '#ffd56b'); }
+      // テーブル
+      for (const x of [40, 280]) {
+        oval(ctx, x, 214, 46, 12, '#ffffff');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 46, 214, 92, 36);
+        ctx.fillStyle = '#ecebe6'; ctx.fillRect(x - 46, 240, 92, 10);
+        ctx.strokeStyle = '#cfe0ea'; ctx.lineWidth = 2;
+        for (const dx of [-16, 14]) { ctx.beginPath(); ctx.moveTo(x + dx - 5, 186); ctx.quadraticCurveTo(x + dx, 200, x + dx + 5, 186); ctx.moveTo(x + dx, 196); ctx.lineTo(x + dx, 210); ctx.moveTo(x + dx - 5, 210); ctx.lineTo(x + dx + 5, 210); ctx.stroke(); }
+        ctx.fillStyle = '#7a1f2f'; ctx.fillRect(x + 9, 190, 10, 4);
+        ctx.fillStyle = '#fdfaf0'; ctx.fillRect(x - 2, 194, 5, 16); circle(ctx, x + 0.5, 190, 3, '#ffb02e');
+      }
+      // 床
+      bands(ctx, 210, 320, ['#5a3a28', '#543625', '#4e3222']);
+      ctx.strokeStyle = '#473021'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let x = -40; x < SIZE + 40; x += 40) { ctx.moveTo(160 + (x - 160) * 0.5, 210); ctx.lineTo(x, 320); }
+      ctx.stroke();
+      oval(ctx, 160, 280, 110, 22, '#7a2a35'); oval(ctx, 160, 280, 96, 17, '#8a3341');
+    }
+  },
+  {
+    id: 'cafe', name: '喫茶店',
+    draw(ctx) {
+      bands(ctx, 0, 200, ['#4a3226', '#462f23', '#422c21', '#3e291f']);
+      ctx.strokeStyle = '#3a261c'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let x = 0; x < SIZE; x += 26) { ctx.moveTo(x, 0); ctx.lineTo(x, 200); }
+      ctx.stroke();
+      // ペンダントライト
+      for (const x of [70, 250]) {
+        ctx.strokeStyle = '#2a1c14'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 28); ctx.stroke();
+        poly(ctx, '#c97a2b', [x - 18, 44, x + 18, 44, x + 8, 28, x - 8, 28]);
+        oval(ctx, x, 46, 12, 4, '#ffe8a8');
+      }
+      // メニュー黒板
+      ctx.fillStyle = '#8a6a48'; ctx.fillRect(112, 54, 96, 72); ctx.fillStyle = '#2f3b33'; ctx.fillRect(117, 59, 86, 62);
+      ctx.fillStyle = '#f3efe2'; ctx.font = 'bold 12px "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('MENU', 160, 70);
+      ctx.font = '10px "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif'; ctx.textAlign = 'left';
+      ['ブレンド', 'ナポリタン', 'クリームソーダ'].forEach((m, i) => ctx.fillText(m, 124, 86 + i * 12));
+      // 棚とサイフォン
+      ctx.fillStyle = '#5a3d2b'; ctx.fillRect(10, 96, 84, 5); ctx.fillRect(226, 96, 84, 5);
+      for (const [x, c] of [[24, '#e8e2d4'], [42, '#c9e3f2'], [60, '#e8e2d4'], [78, '#f2c9c9']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - 6, 80, 12, 16, 3); ctx.fill(); }
+      for (const x of [246, 286]) {
+        circle(ctx, x, 86, 8, '#d6ecf7'); ctx.fillStyle = '#d6ecf7'; ctx.fillRect(x - 3, 66, 6, 14); circle(ctx, x, 86, 5, '#6b3f22');
+      }
+      // カウンター
+      ctx.fillStyle = '#7a4a2c'; ctx.fillRect(-10, 160, SIZE + 20, 10);
+      ctx.fillStyle = '#5e3922'; ctx.fillRect(-10, 170, SIZE + 20, 50);
+      ctx.fillStyle = '#522f1c'; for (let x = 0; x < SIZE; x += 40) ctx.fillRect(x, 170, 3, 50);
+      // コーヒーとクリームソーダ
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(40, 144, 18, 16, 3); ctx.fill(); oval(ctx, 49, 160, 14, 3, '#ffffff');
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(59, 151, 5, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      oval(ctx, 49, 145, 8, 2.5, '#5a3420');
+      ctx.fillStyle = '#7fe0a0'; ctx.fillRect(262, 132, 18, 28); circle(ctx, 271, 130, 9, '#fff8e8'); circle(ctx, 274, 122, 4, '#e8384f');
+      // 床（市松）
+      for (let y = 220, r = 0; y < 320; y += 20, r++) for (let x = 0; x < SIZE; x += 20) { ctx.fillStyle = (x / 20 + r) % 2 ? '#2b2522' : '#e9e1d2'; ctx.fillRect(x, y, 20, 20); }
+      // 赤いソファ席
+      ctx.fillStyle = '#a3262c'; ctx.beginPath(); ctx.roundRect(-20, 196, 70, 70, 12); ctx.fill(); ctx.beginPath(); ctx.roundRect(270, 196, 70, 70, 12); ctx.fill();
+      ctx.fillStyle = '#c0353b'; ctx.fillRect(-20, 240, 64, 20); ctx.fillRect(276, 240, 64, 20);
+    },
+    fx(ctx, t) {    // コーヒーの湯気
+      ctx.strokeStyle = '#f3efe2'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (const ph of [0, 0.5]) {
+        const u = (t + ph) % 1, x = 46 + ph * 8;
+        ctx.beginPath(); ctx.moveTo(x, 140 - 4 * u);
+        ctx.quadraticCurveTo(x - 5, 130 - 10 * u, x, 120 - 12 * u); ctx.quadraticCurveTo(x + 5, 112 - 12 * u, x, 104 - 12 * u); ctx.stroke();
+      }
+    }
+  },
+  {
+    id: 'supermarket', name: 'スーパー',
+    draw(ctx) {
+      bands(ctx, 0, 210, ['#f4f6f8', '#eef1f4', '#e8ecf0']);
+      // 天井の照明
+      ctx.fillStyle = '#ffffff'; for (const x of [40, 160, 280]) { ctx.fillRect(x - 34, 4, 68, 6); }
+      ctx.fillStyle = '#dfe5ec'; ctx.fillRect(0, 0, SIZE, 3);
+      // 売り場の看板
+      const signs = [['やさい', '#3cb371', 54], ['おかし', '#ff8a3d', 160], ['のみもの', '#4d96ff', 266]];
+      ctx.font = 'bold 12px "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const [n, c, x] of signs) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - 34, 18, 68, 20, 4); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillText(n, x, 28); }
+      // 棚
+      const r = mulberry(25), goods = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff9f43', '#c08bff', '#ffffff', '#f78fb3'];
+      for (const [x0, x1] of [[4, 104], [110, 210], [216, 316]]) {
+        ctx.fillStyle = '#c9d2dc'; ctx.fillRect(x0, 46, x1 - x0, 164);
+        for (const y of [86, 128, 170, 208]) {
+          ctx.fillStyle = '#9aa6b4'; ctx.fillRect(x0, y, x1 - x0, 5);
+          ctx.fillStyle = '#fff36b'; for (let x = x0 + 10; x < x1 - 10; x += 34) ctx.fillRect(x, y + 1, 14, 4);
+          for (let x = x0 + 4; x < x1 - 6;) {
+            const w = 8 + Math.floor(r() * 10), h = 14 + Math.floor(r() * 18);
+            ctx.fillStyle = goods[Math.floor(r() * goods.length)];
+            if (r() < 0.3) { ctx.beginPath(); ctx.ellipse(x + w / 2, y - 7, w / 2, 7, 0, 0, TAU); ctx.fill(); }
+            else ctx.fillRect(x, y - h, w, h);
+            x += w + 2;
+          }
+        }
+      }
+      // 床
+      bands(ctx, 210, 320, ['#e6e9ee', '#dfe3e9', '#d8dde4', '#d2d7df']);
+      ctx.strokeStyle = '#cdd3db'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (const y of [232, 262, 302]) { ctx.moveTo(0, y); ctx.lineTo(SIZE, y); }
+      for (let x = -80; x < SIZE + 80; x += 48) { ctx.moveTo(160 + (x - 160) * 0.5, 210); ctx.lineTo(x, 320); }
+      ctx.stroke();
+      // カート
+      ctx.strokeStyle = '#8a93a3'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(258, 232); ctx.lineTo(312, 232); ctx.lineTo(306, 268); ctx.lineTo(266, 268); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); for (let x = 268; x < 306; x += 9) { ctx.moveTo(x, 234); ctx.lineTo(x + 1, 266); } ctx.moveTo(312, 232); ctx.lineTo(320, 218); ctx.stroke();
+      circle(ctx, 270, 278, 6, '#4a4f5c'); circle(ctx, 302, 278, 6, '#4a4f5c');
+      circle(ctx, 280, 226, 8, '#ff6b6b'); circle(ctx, 294, 228, 7, '#ffd93d');
+    }
+  },
+  {
     id: 'snow', name: '雪景色', group: 'winter',
     draw(ctx) {
       bands(ctx, 0, 200, ['#c9dcee', '#d4e3f2', '#dfebf6', '#e9f2fa']);
@@ -3083,6 +3317,47 @@ const FACES = [
       line(c, '#b0605a', 4, () => { c.moveTo(88, 154); c.quadraticCurveTo(100, 148, 112, 154); });
       fill(c, '#9fd3ff', () => { c.moveTo(44, 70); c.quadraticCurveTo(54, 86, 44, 92); c.quadraticCurveTo(34, 86, 44, 70); });
     }
+  },
+  {
+    id: 'kabuki', name: '歌舞伎',
+    draw(c) {
+      c.fillStyle = '#fbfbf7'; c.fillRect(0, 0, 200, 200);
+      fill(c, '#1c1c22', () => { c.moveTo(0, 0); c.lineTo(200, 0); c.lineTo(200, 60); c.quadraticCurveTo(100, 30, 0, 60); c.closePath(); });
+      // 隈取（目じりから跳ね上がる赤い筋）
+      for (const s of [-1, 1]) {
+        fill(c, '#d6262d', () => { c.moveTo(100 + s * 18, 112); c.quadraticCurveTo(100 + s * 60, 96, 100 + s * 86, 50); c.quadraticCurveTo(100 + s * 70, 100, 100 + s * 22, 120); c.closePath(); });
+        fill(c, '#d6262d', () => { c.moveTo(100 + s * 20, 84); c.quadraticCurveTo(100 + s * 46, 60, 100 + s * 58, 34); c.quadraticCurveTo(100 + s * 52, 70, 100 + s * 24, 92); c.closePath(); });
+        line(c, '#1c1c22', 8, () => { c.moveTo(100 + s * 14, 90); c.quadraticCurveTo(100 + s * 34, 78, 100 + s * 56, 64); });
+        oval(c, 100 + s * 34, 108, 15, 8, '#ffffff');
+        line(c, '#1c1c22', 3, () => { c.ellipse(100 + s * 34, 108, 15, 8, 0, 0, TAU); });
+        dot(c, 100 + s * 30, 108, 4.5, '#1c1c22');
+        line(c, '#d6262d', 3, () => { c.moveTo(100 + s * 49, 108); c.lineTo(100 + s * 58, 102); });
+      }
+      line(c, '#d6262d', 3, () => { c.moveTo(100, 66); c.lineTo(100, 86); });
+      fill(c, '#c0392b', () => { c.moveTo(78, 156); c.quadraticCurveTo(100, 142, 122, 156); c.quadraticCurveTo(100, 150, 78, 156); });
+      line(c, '#1c1c22', 3, () => { c.moveTo(76, 158); c.quadraticCurveTo(100, 142, 124, 158); });
+      line(c, '#d6262d', 3, () => { c.moveTo(70, 160); c.quadraticCurveTo(64, 176, 74, 186); c.moveTo(130, 160); c.quadraticCurveTo(136, 176, 126, 186); });
+    }
+  },
+  {
+    id: 'clown', name: 'ピエロ',
+    draw(c) {
+      c.fillStyle = '#fdfdfd'; c.fillRect(0, 0, 200, 200);
+      // とんがり帽子とカラフルな髪
+      for (const [x, col] of [[10, '#ff5a5a'], [24, '#ffb02e'], [176, '#4d96ff'], [190, '#6bcb77']]) for (let y = 70; y < 150; y += 22) dot(c, x, y, 16, col);
+      fill(c, '#7b5cff', () => { c.moveTo(56, 40); c.lineTo(144, 40); c.lineTo(100, -10); c.closePath(); });
+      line(c, '#ffd93d', 6, () => { c.moveTo(70, 30); c.lineTo(130, 30); c.moveTo(84, 12); c.lineTo(116, 12); });
+      c.fillStyle = '#ffffff'; c.fillRect(48, 38, 104, 12); dot(c, 100, -6, 8, '#ffd93d');
+      for (const s of [-1, 1]) {
+        const x = 100 + s * 34;
+        poly(c, '#4d96ff', [x, 74, x + 8, 100, x, 128, x - 8, 100]);
+        oval(c, x, 102, 12, 10, '#ffffff'); dot(c, x, 102, 6, INK); dot(c, x + 2, 99, 2, '#ffffff');
+        line(c, INK, 4, () => { c.moveTo(x - 12, 84); c.quadraticCurveTo(x, 70, x + 12, 84); });
+      }
+      fill(c, '#e8384f', () => { c.moveTo(52, 132); c.quadraticCurveTo(100, 196, 148, 132); c.quadraticCurveTo(100, 160, 52, 132); });
+      line(c, '#ffffff', 3, () => { c.moveTo(60, 138); c.quadraticCurveTo(100, 176, 140, 138); });
+      dot(c, 100, 122, 17, '#e8384f'); dot(c, 94, 116, 5, '#ff9aa6');
+    }
   }
 ];
 
@@ -3157,9 +3432,10 @@ function selectPreset(fc, btn) {
   facesEl.querySelectorAll('.face-btn').forEach(x => x.classList.toggle('on', x === btn));
   document.getElementById('crop-area').classList.add('preset');
   updateCrop();
+  refreshMore();
 }
 const FACE_GROUPS = [
-  ['人間', ['smile', 'boy', 'girl', 'grandpa', 'granny', 'afro', 'chara', 'gyaru', 'idol', 'glasses', 'luchador', 'hyottoko', 'okame', 'tiredman', 'tiredwoman']],
+  ['人間', ['smile', 'boy', 'girl', 'grandpa', 'granny', 'afro', 'chara', 'gyaru', 'idol', 'glasses', 'luchador', 'hyottoko', 'okame', 'tiredman', 'tiredwoman', 'kabuki', 'clown']],
   ['動物', ['cat', 'dog', 'rabbit', 'bear', 'panda', 'pig']],
   ['空想生物', ['ghost', 'blank', 'oni', 'kyubi']],
   ['その他', ['earth', 'robot']]
@@ -3231,7 +3507,8 @@ peekCv.width = peekCv.height = SIZE;
 peek.appendChild(peekCv);
 const peekCtx = peekCv.getContext('2d');
 function placePeek(m) {
-  const chips = MOTIONS.map(x => x.el), i = chips.indexOf(m.el);
+  const chips = MOTIONS.map(x => x.el).filter(el => getComputedStyle(el).display !== 'none'), i = chips.indexOf(m.el);
+  if (i < 0) return;
   const cols = getComputedStyle(motionsEl).gridTemplateColumns.split(' ').length || 3;
   const end = Math.min(chips.length - 1, Math.floor(i / cols) * cols + cols - 1);
   const moved = chips[end].nextElementSibling !== peek;
@@ -3242,7 +3519,7 @@ function placePeek(m) {
 function selectMotion(m) {
   state.motion = m;
   MOTIONS.forEach(x => x.el.classList.toggle('on', x === m));
-  placePeek(m);
+  refreshMore();
   if (!state.captionEdited) captionInput.value = m.caption;
   startTime = performance.now();
 }
@@ -3251,6 +3528,7 @@ const swEl = document.getElementById('swatches');
 function setBg(v, btn) {
   state.bg = v;
   document.querySelectorAll('.swatch, .scene').forEach(x => x.classList.toggle('on', x === btn));
+  refreshMore();
 }
 BGS.forEach(c => {
   const b = document.createElement('button');
@@ -3269,13 +3547,48 @@ SCENES.forEach(sc => {
   thumb.getContext('2d').drawImage(full, 0, 60, SIZE, 200, 0, 0, 160, 100);
   const scEl = document.getElementById(sc.group === 'winter' ? 'scenes-winter' : 'scenes');
   const b = document.createElement('button');
-  b.className = 'scene';
+  b.className = 'scene'; b.dataset.id = sc.id;
   const img = document.createElement('img'); img.src = thumb.toDataURL(); img.alt = '';
   const label = document.createElement('span'); label.textContent = sc.name;
   b.append(img, label);
   b.onclick = () => setBg(sc, b);
   scEl.appendChild(b);
 });
+
+/* ---------- よく使うものだけ表示し、「その他を表示する」で残りを開く ---------- */
+const FEATURED = {
+  faces: ['smile', 'boy', 'girl', 'grandpa', 'granny', 'cat', 'dog', 'rabbit', 'bear', 'panda'],
+  motions: ['bow', 'wave', 'jump', 'dance', 'tilt', 'cracker', 'cry', 'frustrate', 'cheer'],
+  scenes: ['meadow', 'beach', 'city', 'night', 'office', 'living']
+};
+facesEl.querySelectorAll('.face-btn').forEach(b => b.classList.toggle('is-extra', !FEATURED.faces.includes(b.dataset.id)));
+MOTIONS.forEach(m => m.el.classList.toggle('is-extra', !FEATURED.motions.includes(m.id)));
+document.querySelectorAll('.scene').forEach(b => b.classList.toggle('is-extra', !FEATURED.scenes.includes(b.dataset.id)));
+const moreOpen = { faces: false, motions: false, scenes: false };
+const moreBox = { faces: facesEl, motions: motionsEl, scenes: document.getElementById('bg-card') };
+function refreshMore() {
+  for (const key of Object.keys(moreBox)) {
+    const box = moreBox[key], btn = document.querySelector(`.more-btn[data-more="${key}"]`);
+    box.classList.toggle('collapsed', !moreOpen[key]);
+    const n = box.querySelectorAll('.is-extra').length;
+    btn.textContent = moreOpen[key] ? '少なく表示する' : `その他を表示する（${n}）`;
+    btn.setAttribute('aria-expanded', moreOpen[key]);
+  }
+  // 中身が全部かくれたグループは見出しごとかくす
+  const groups = [...facesEl.querySelectorAll('.faces')].map(g => [g.previousElementSibling, g]);
+  groups.push([document.getElementById('winter-label'), document.getElementById('scenes-winter')]);
+  for (const [label, grid] of groups) {
+    grid.style.display = ''; label.style.display = '';
+    const any = [...grid.children].some(b => getComputedStyle(b).display !== 'none');
+    grid.style.display = any ? '' : 'none'; label.style.display = any ? '' : 'none';
+  }
+  if (state.motion && state.motion.el) placePeek(state.motion);
+}
+document.querySelectorAll('.more-btn').forEach(btn => btn.addEventListener('click', () => {
+  moreOpen[btn.dataset.more] = !moreOpen[btn.dataset.more];
+  refreshMore();
+}));
+refreshMore();
 
 /* ---------- プレビュー ---------- */
 const preview = document.getElementById('preview');
